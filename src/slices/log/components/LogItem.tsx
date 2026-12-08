@@ -19,8 +19,10 @@ import { Link } from 'src/toolkit/chakra/link';
 import { Skeleton } from 'src/toolkit/chakra/skeleton';
 import { space } from 'src/toolkit/utils/htmlEntities';
 
+import { parseErc5564Announcement } from '../utils/erc5564-announcement';
 import { mapLogTopics } from '../utils/map-log-topics';
 import { resolveLogEvent } from '../utils/resolve-log-event';
+import LogErc5564Announcement from './LogErc5564Announcement';
 import LogEventSignature from './LogEventSignature';
 import LogIndex from './LogIndex';
 import LogItemData from './LogItemData';
@@ -64,6 +66,10 @@ const LogItem = ({
   const abiInputs = logEvent.ok && logEvent.nonIndexedInputs.length > 0 ? logEvent.nonIndexedInputs : undefined;
   const callSignature = data.decoded?.method_call;
   const topics = React.useMemo(() => mapLogTopics(data.topics, logEvent), [ data.topics, logEvent ]);
+  const stealthAnnouncement = React.useMemo(
+    () => parseErc5564Announcement({ address: data.address, topics: data.topics, data: data.data }),
+    [ data.address, data.topics, data.data ],
+  );
 
   return (
     <Grid
@@ -129,6 +135,14 @@ const LogItem = ({
             { logEvent.ok ?
               <LogEventSignature event={ logEvent.event } isLoading={ isLoading }/> :
               <Skeleton loading={ isLoading } overflowWrap="anywhere">{ callSignature }</Skeleton> }
+          </GridItem>
+        </>
+      ) }
+      { stealthAnnouncement && (
+        <>
+          <RowHeader isLoading={ isLoading }>Stealth announcement</RowHeader>
+          <GridItem>
+            <LogErc5564Announcement announcement={ stealthAnnouncement } isLoading={ isLoading }/>
           </GridItem>
         </>
       ) }
